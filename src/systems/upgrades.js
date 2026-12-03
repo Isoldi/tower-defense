@@ -1,44 +1,44 @@
-// AÑADIR/CAMBIAR MEJORAS
-
 export const UPGRADES = {
-   evolve: {
-    label: '🚀 Evolucionar Arma',
-    cost: 1,
-    apply: (tower) => { tower.evolveWeapon(); },
-    // Solo se puede comprar si no somos ya un láser (nivel 3)
+  evolve: {
+    label: 'ARMA',
+    cost: 1200,   // cañón -> ametralladora; la siguiente evolución (láser) cuesta más (ver apply)
+    apply: (tower) => { tower.evolveWeapon(); UPGRADES.evolve.cost = 2500; },
     canApply: (tower) => tower.weaponLevel < 3,
   },
-  
   fireRate: {
-    label: '⚡ Cadencia +25%',
-    cost: 1,
-    apply: (tower) => { tower.fireRate *= 1.25; },
+    label: 'CADENCIA',
+    cost: 30,
+    level: 0,
+    apply: (tower) => { tower.fireRate *= 1.15; },
   },
   damage: {
-    label: '💥 Daño +50%',
-    //80
-    cost: 1,
-    apply: (tower) => { tower.damage *= 1.5; },
+    label: 'DAÑO',
+    cost: 40,
+    level: 0,
+    apply: (tower) => { tower.damage *= 1.25; },
   },
   range: {
-    label: '🎯 Alcance +20%',
-    //80
-    cost: 1,
-    apply: (tower) => { tower.range *= 1.2; },
+    label: 'ALCANCE',
+    cost: 35,
+    level: 0,
     apply: (tower) => {
       tower.range = Math.min(tower.maxRange, tower.range * 1.2);
     },
-    // solo disponible si NO está al máximo
     canApply: (tower) => tower.range < tower.maxRange,
   },
+  maxHp: {
+    label: 'VIDA MÁX',
+    cost: 45,
+    level: 0,
+    apply: (tower) => { tower.maxHp += 30; tower.hp += 30; },
+  },
   repair: {
-    label: '🛠️ Reparar +30 HP',
-    //40
-    cost: 1,
+    label: 'REPARAR',
+    cost: 25,
+    level: 0,
     apply: (tower) => {
       tower.hp = Math.min(tower.maxHp, tower.hp + 30);
     },
-    // solo disponible si NO está al máximo
     canApply: (tower) => tower.hp < tower.maxHp,
-  },
+  }
 };

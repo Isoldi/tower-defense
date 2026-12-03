@@ -4,25 +4,184 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tower Defense</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div id="rotate-msg"><div><span>⟳</span><b>GIRA EL TELÉFONO</b><p>Este juego se juega en horizontal. La partida está en pausa.</p></div></div>
   <div id="game-container">
     <canvas id="canvas"></canvas>
-    <div id="hud">
-      <div class="stat">💰 Oro: <span id="gold">0</span></div>
-      <div class="stat">🌊 Oleada: <span id="wave">0</span></div>
-      <div class="stat">❤️ Vida torre: <span id="hp">100</span></div>
+
+    <!-- Panel de estado: placa metálica con pantalla tipo terminal -->
+    <div id="hud" class="metal-panel">
+      <div class="panel-header">
+        <span class="stencil">DEFENSA</span>
+        <span class="danger-tag">⚡ 220V</span>
+        <button class="panel-min key-btn" data-target="hud" title="Minimizar (H)">–</button>
+      </div>
+      <div class="terminal">
+        <div class="term-title">SYSTEM LIVE<span class="blink">_</span></div>
+        <div class="term-row"><span>ORO</span><span id="gold">0</span></div>
+        <div class="term-row"><span>OLEADA</span><span id="wave">0</span></div>
+        <div class="term-row"><span>VIDA TORRE</span><span id="hp">100</span></div>
+        <div class="term-row"><span>ELIMINADOS</span><span id="kills">0</span></div>
+        <div class="term-row"><span>RASGO</span><span id="trait">—</span></div>
+        <div class="term-row"><span>EVENTO</span><span id="map-event">—</span></div>
+      </div>
     </div>
-    <div id="upgrades-panel"></div>
-    <div id="controls-panel">
-  <button id="speed-btn" class="ctrl-btn">▶ x1</button>
-  <button id="pause-btn" class="ctrl-btn">⏸ Pausa</button>
-</div>
+
+    <!-- Módulos instalados (cartas cogidas) -->
+    <div id="modules-panel" class="metal-panel hidden">
+      <div class="panel-header"><span class="stencil">MÓDULOS</span><button class="panel-min key-btn" data-target="modules-panel" title="Minimizar (H)">–</button></div>
+      <ul id="modules-list" class="terminal"></ul>
+    </div>
+
+    <!-- Controles: botones tipo teclado sobre placa -->
+    <div id="controls-panel" class="metal-panel">
+      <button id="speed-btn" class="key-btn">▶ x1</button>
+      <button id="pause-btn" class="key-btn">⏸ Pausa</button>
+      <button id="mute-btn" class="key-btn">🔊 Sonido</button>
+      <button id="zoom-btn" class="key-btn" title="Zoom (rueda del ratón, + y -)">🔍 Zoom 100%</button>
+      <button id="fx-btn" class="key-btn" title="Quita los fogonazos y baja el brillo de rayos y luces">✦ Destellos</button>
+    </div>
+
+    <!-- Habilidades activas (teclas 1, 2, 3) -->
+    <div id="ability-bar"></div>
+
+    <!-- Aviso de la oleada que viene -->
+    <div id="wave-banner" class="hidden"></div>
+
+    <!-- Power-ups activos -->
+    <div id="buff-bar"></div>
+    <div id="boss-bar" class="hidden">
+      <div class="bb-name"></div>
+      <div class="bb-track"><div class="bb-fill"></div><div class="bb-shield"></div><div class="bb-mark"></div></div>
+    </div>
+
+    <div id="event-message" class="hidden"></div>
+
+    <!-- Mejoras: barra inferior con franjas de advertencia -->
+    <div id="upgrades-dock">
+      <div class="hazard-strip"></div>
+      <div class="dock-row">
+        <div class="dock-group">
+          <div class="dock-label stencil">CONSTRUIR</div>
+          <div id="build-tools"></div>
+        </div>
+        <div class="dock-divider"></div>
+        <div class="dock-group">
+          <div class="dock-label stencil">TORRE</div>
+          <div id="upgrades-panel"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel de un hueco: construir, mejorar o vender mini-torretas -->
+    <div id="build-popup" class="metal-panel hidden"></div>
+
+    <!-- Pantalla de cartas al terminar cada oleada -->
+    <div id="card-screen" class="hidden">
+      <div class="card-header metal-panel">
+        <div class="hazard-bar"></div>
+        <h2 id="card-title" class="stencil">OLEADA 1 SUPERADA</h2>
+        <p id="card-info">Elige un módulo para tu torre</p>
+      </div>
+      <div id="card-next"></div>
+      <div id="card-row"></div>
+      <div id="card-legend" class="hidden"></div>
+      <p class="card-hint">Haz clic en una carta o pulsa 1, 2 o 3</p>
+    </div>
+
     <div id="game-over" class="hidden">
-      <h1>💀 Game Over</h1>
-      <p>Llegaste a la oleada <span id="final-wave">0</span></p>
-      <button id="restart">Reiniciar</button>
+      <div class="go-panel metal-panel">
+        <div class="warning-header">
+          <div>
+            <h1 class="stencil">WARNING</h1>
+            <p class="stencil sub">TORRE DESTRUIDA</p>
+          </div>
+          <div class="danger-box">
+            <span class="danger-icon">⚡</span>
+            <span>DANGER<br />SIN ENERGÍA</span>
+          </div>
+        </div>
+        <div class="terminal">
+          <div class="term-title">SYSTEM OFFLINE<span class="blink">_</span></div>
+          <div class="term-row"><span>OLEADA ALCANZADA</span><span id="final-wave">0</span></div>
+          <div class="term-row"><span>ENEMIGOS ELIMINADOS</span><span id="final-kills">0</span></div>
+          <div class="term-row"><span>MEJOR OLEADA</span><span id="final-best">0</span></div>
+          <div class="term-row scrap"><span>CHATARRA OBTENIDA</span><span id="final-scrap">+0</span></div>
+          <div class="term-row"><span>CHATARRA TOTAL</span><span id="final-total">0</span></div>
+        </div>
+        <div class="go-buttons">
+          <button id="open-workshop" class="key-btn">⚙ TALLER</button>
+          <button id="restart" class="key-btn enter">REINICIAR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pantalla de inicio -->
+    <div id="start-screen" class="hidden">
+      <div class="st-panel metal-panel">
+        <div class="hazard-bar"></div>
+        <div class="st-head">
+          <div>
+            <p class="stencil st-kicker">PROTOCOLO DE EMERGENCIA</p>
+            <h1 class="stencil st-title">TORRE DE <br />DEFENSA</h1>
+          </div>
+          <div class="danger-box st-danger">
+            <span class="danger-icon">⚡</span>
+            <span>DANGER<br />ALTO VOLTAJE</span>
+          </div>
+        </div>
+        <div class="st-body">
+          <div class="terminal st-terminal">
+            <div class="term-title">SISTEMA LISTO<span class="blink">_</span></div>
+            <div class="term-row"><span>MEJOR OLEADA</span><span id="st-best">—</span></div>
+            <div class="term-row"><span>PARTIDAS</span><span id="st-runs">0</span></div>
+            <div class="term-row scrap"><span>CHATARRA</span><span id="st-scrap">0</span></div>
+            <div class="term-row"><span>MEJORAS TALLER</span><span id="st-upgrades">0/0</span></div>
+          </div>
+          <div class="st-buttons">
+            <button id="st-play" class="key-btn st-btn st-main"><kbd>ENTER</kbd>INICIAR PARTIDA</button>
+            <button id="st-workshop" class="key-btn st-btn"><kbd>T</kbd>TALLER</button>
+            <button id="st-tutorial" class="key-btn st-btn"><kbd>G</kbd>TUTORIAL</button>
+            <button id="st-help" class="key-btn st-btn"><kbd>C</kbd>CONTROLES</button>
+          </div>
+        </div>
+        <div id="st-controls" class="terminal hidden">
+          <div class="term-title">CONTROLES</div>
+          <div class="st-keys">
+            <div><kbd>CLIC</kbd> en un hueco: construir mini-torreta</div>
+            <div><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd> muralla, mina y pinchos</div>
+            <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> EMP, ataque orbital, sobrecarga</div>
+            <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> elegir carta (entre oleadas)</div>
+            <div><kbd>L</kbd> comprar la carta legendaria</div>
+            <div><kbd>CLIC</kbd> en las cajas que caen: power-ups</div>
+            <div><kbd>ESPACIO</kbd> pausa · <kbd>M</kbd> sonido</div>
+            <div><kbd>ESC</kbd> cancelar herramienta o apuntado</div>
+          </div>
+        </div>
+        <div class="st-tip-row"><span class="st-tip-label">CONSEJO</span><span id="st-tip"></span></div>
+      </div>
+    </div>
+
+    <!-- Taller: mejoras permanentes que se compran con chatarra -->
+    <div id="workshop" class="hidden">
+      <div class="ws-panel metal-panel">
+        <div class="hazard-bar"></div>
+        <div class="ws-head">
+          <h2 class="stencil">TALLER</h2>
+          <div class="ws-scrap-box"><span>CHATARRA</span><b id="ws-scrap">0</b></div>
+        </div>
+        <p class="ws-info">Las mejoras son permanentes y se aplican desde la próxima partida.</p>
+        <div id="ws-grid"></div>
+        <div class="go-buttons">
+          <button id="ws-back" class="key-btn">VOLVER</button>
+          <button id="ws-close" class="key-btn enter">NUEVA PARTIDA</button>
+        </div>
+      </div>
     </div>
   </div>
   <script type="module" src="main.js"></script>
